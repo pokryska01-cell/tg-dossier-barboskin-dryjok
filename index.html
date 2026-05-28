@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поля — досье</title>
+<style>
+  :root {
+    --bg: #080810;
+    --bg2: #0f0f1c;
+    --bg3: #14142a;
+    --accent: #e91e8c;
+    --accent2: #b5179e;
+    --star: #ffd700;
+    --star2: #ff9de2;
+    --text: #f0eeff;
+    --muted: #8888aa;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(233,30,140,0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* STARFIELD */
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(1px 1px at 10% 15%, #fff8, transparent),
+      radial-gradient(1px 1px at 25% 40%, #fffc, transparent),
+      radial-gradient(1.5px 1.5px at 40% 10%, #fff6, transparent),
+      radial-gradient(1px 1px at 55% 70%, #fff8, transparent),
+      radial-gradient(1px 1px at 70% 30%, #ffd70088, transparent),
+      radial-gradient(2px 2px at 80% 55%, #e91e8c55, transparent),
+      radial-gradient(1px 1px at 90% 20%, #fff6, transparent),
+      radial-gradient(1px 1px at 15% 80%, #fffa, transparent),
+      radial-gradient(1px 1px at 65% 90%, #fff8, transparent),
+      radial-gradient(1.5px 1.5px at 50% 50%, #ffd70044, transparent);
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(233,30,140,0.15) 0%, transparent 70%);
+    padding: 80px 24px 60px;
+  }
+  .hero-inner { max-width: 700px; }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 99px;
+    margin-bottom: 28px;
+  }
+
+  .hero-name {
+    font-size: clamp(52px, 10vw, 96px);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, var(--star2) 40%, var(--accent) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .hero-handle {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-bottom: 24px;
+  }
+  .hero-handle a { color: var(--accent); text-decoration: none; }
+  .hero-handle a:hover { text-decoration: underline; }
+
+  .hero-tagline {
+    font-size: clamp(16px, 3vw, 21px);
+    color: #d8d4ff;
+    font-style: italic;
+    font-weight: 300;
+    margin-bottom: 40px;
+    max-width: 560px;
+    margin-left: auto; margin-right: auto;
+  }
+
+  .hero-stats {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  }
+  .hstat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 22px;
+    text-align: center;
+  }
+  .hstat-val {
+    font-size: 28px; font-weight: 800;
+    background: linear-gradient(90deg, var(--star), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hstat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* SECTIONS */
+  section { padding: 72px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 28px;
+    line-height: 1.15;
+  }
+  p { color: #ccc8ee; margin-bottom: 14px; }
+
+  /* CARDS GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 600px){ .grid2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+  .card p { margin-bottom: 0; font-size: 15px; line-height: 1.55; color: #d0ccee; }
+
+  /* TOPICS */
+  .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .topic-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .topic-emoji { font-size: 22px; margin-bottom: 8px; }
+  .topic-name { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .topic-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* LEXICON CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    background: rgba(233,30,140,0.12);
+    border: 1px solid rgba(233,30,140,0.3);
+    border-radius: 99px;
+    padding: 6px 16px;
+    font-size: 14px;
+    color: #f0ccee;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .chip:hover { background: rgba(233,30,140,0.25); border-color: var(--accent); color: #fff; }
+  .chip.star {
+    background: rgba(255,215,0,0.1);
+    border-color: rgba(255,215,0,0.3);
+    color: var(--star);
+  }
+  .chip.star:hover { background: rgba(255,215,0,0.2); }
+
+  /* QUOTES */
+  .quotes-stack { display: flex; flex-direction: column; gap: 16px; }
+  .quote-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 14px 14px 0;
+    padding: 18px 22px;
+    position: relative;
+  }
+  .quote-text {
+    font-size: 15px;
+    color: #ede8ff;
+    line-height: 1.6;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .quote-text::before { content: '«'; color: var(--accent); font-style: normal; }
+  .quote-text::after { content: '»'; color: var(--accent); font-style: normal; }
+  .quote-meta { font-size: 12px; color: var(--muted); }
+
+  /* HOUR CHART */
+  .hour-chart {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px 16px;
+    margin-bottom: 28px;
+  }
+  .chart-title { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 18px; }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 80px;
+  }
+  .bar-wrap {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 3px 3px 0 0;
+    transition: background 0.2s;
+    min-height: 2px;
+  }
+  .bar.peak { background: linear-gradient(180deg, var(--star), var(--accent)); }
+  .bar.high { background: var(--accent); opacity: 0.7; }
+  .bar.med { background: var(--accent2); opacity: 0.5; }
+  .bar.low { background: var(--muted); opacity: 0.4; }
+  .bar-label { font-size: 8px; color: var(--muted); }
+
+  /* STAT TILES */
+  .stat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .tile-val {
+    font-size: 30px; font-weight: 800;
+    background: linear-gradient(135deg, var(--star), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 4px;
+  }
+  .tile-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* WEEKDAY BARS */
+  .weekday-bars { display: flex; gap: 10px; align-items: flex-end; height: 60px; margin-top: 12px; }
+  .wd-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end; height: 100%; }
+  .wd-bar { width: 100%; border-radius: 4px 4px 0 0; background: var(--accent); opacity: 0.6; min-height: 3px; }
+  .wd-bar.top { opacity: 1; background: linear-gradient(180deg, var(--star), var(--accent)); }
+  .wd-label { font-size: 10px; color: var(--muted); }
+
+  /* PORTRAIT */
+  .portrait-block {
+    background: linear-gradient(135deg, rgba(233,30,140,0.08), rgba(181,23,158,0.05));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 40px;
+  }
+  .portrait-block p { color: #ddd8ff; font-size: 16px; line-height: 1.7; margin-bottom: 14px; }
+  .portrait-block p:last-child { margin-bottom: 0; }
+
+  /* VERDICT */
+  .verdict {
+    background: radial-gradient(ellipse 90% 80% at 50% 100%, rgba(233,30,140,0.12), transparent);
+    padding: 80px 0 60px;
+    text-align: center;
+  }
+  .verdict-star { font-size: 48px; margin-bottom: 16px; }
+  .verdict-text {
+    font-size: clamp(18px, 3.5vw, 26px);
+    font-weight: 700;
+    max-width: 600px;
+    margin: 0 auto 16px;
+    line-height: 1.4;
+  }
+  .verdict-sub { font-size: 15px; color: var(--muted); max-width: 500px; margin: 0 auto; }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 32px 24px; font-size: 12px; color: rgba(255,255,255,0.2); }
+
+  /* GLITCH */
+  @keyframes flicker { 0%,95%,100%{opacity:1} 96%,98%{opacity:0.7} }
+  .glow { animation: flicker 6s infinite; }
+
+  /* STYLE SECTION */
+  .style-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 600px){ .style-cols { grid-template-columns: 1fr; } }
+
+  .style-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .style-row:last-child { border-bottom: none; }
+  .style-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .style-desc { font-size: 14px; color: #ccc8ee; line-height: 1.5; }
+  .style-desc strong { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <span class="hero-badge">⭐ досье · @barboskin_dryjok</span>
+    <div class="hero-name glow">Поля</div>
+    <div class="hero-handle"><a href="https://t.me/barboskin_dryjok">@barboskin_dryjok</a> · 19 лет · Украина</div>
+    <div class="hero-tagline">«Я красивая — мне можно. Шах и мат, аутисты.»</div>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-val">6 000</div>
+        <div class="hstat-label">сообщений</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">7,5 мес</div>
+        <div class="hstat-label">окт 2025 – май 2026</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">40%</div>
+        <div class="hstat-label">ответы</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">21:00</div>
+        <div class="hstat-label">пик активности</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">26</div>
+        <div class="hstat-label">симв. в среднем</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ПОРТРЕТ -->
+<section>
+  <div class="wrap">
+    <span class="section-tag">⬡ Портрет</span>
+    <h2>Кто такая Поля</h2>
+    <div class="portrait-block">
+      <p>Студентка второго курса из Украины, 19 лет. Живёт в режиме войны — ракеты, подвал, сбитый режим сна — но в чате это фоновый шум: основное действие здесь. Поля находится в отношениях с Ромой четыре года («со школы, он мой первый, я его первая»), и эта тема — стержень её самовосприятия. Она не комментирует жизнь чата снаружи — она <em>формирует</em> её.</p>
+      <p>По весовой категории сообщений — снайпер: средний текст 26 символов, зато попадает точно. Не объясняет — утверждает. Не обижается — атакует. Не уходит — отключается («мне пох») и возвращается, когда захочет. Её постоянные перепалки с Мари, Покрышкой, Баксичем и Славиком — не конфликты, а жанр, в котором она по-настоящему разогревается.</p>
+      <p>Самоописание по собственным словам: белка-летяга, чау-чау, Фродо Беггинс, «ленивый вареник», «я папа после туалета» — и при этом «красивая». Противоречий не замечает, или замечает и считает нормой.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ТЕМЫ -->
+<section>
+  <div class="wrap">
+    <span class="section-tag">⬡ Темы</span>
+    <h2>О чём она говорит</h2>
+    <div class="topics-grid">
+      <div class="topic-item">
+        <div class="topic-emoji">💕</div>
+        <div class="topic-name">Рома и отношения</div>
+        <div class="topic-desc">Самая эмоционально нагруженная тема. Рома упомянут 47 раз — это не просто имя, это тезис: «парень платит везде, красивый, умный, мой». Поля формулирует теорию отношений и защищает её с оружием в руках.</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-emoji">🪞</div>
+        <div class="topic-name">Внешность и эстетика</div>
+        <div class="topic-desc">Вес, цвет глаз, маникюр, лицо, рост — всё это предмет постоянного анализа, своего и чужого. «Красивая» и «глаза» входят в топ-40 слов. Оценивает других без запроса — и сама получает в ответ.</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-emoji">📱</div>
+        <div class="topic-name">ТикТок и интернет-культура</div>
+        <div class="topic-desc">66 ссылок на TikTok в сохранённых сообщениях. Интернет-персонажи (Мелл, Гобз, Хикка, Кама, Ваномас) — полноправные участники её реальности. Жизнь и тикток-треш разделены условно.</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-emoji">⚔️</div>
+        <div class="topic-name">Чат-войны</div>
+        <div class="topic-desc">2439 ответов из 6000 — Поля реплаит почти каждое второе сообщение. Перепалки с Мари и Покрышкой занимают целые сессии. Она не завершает споры — она их коллекционирует.</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-emoji">🇺🇦</div>
+        <div class="topic-name">Война и жизнь в Украине</div>
+        <div class="topic-desc">Упоминает ракеты, подвал, ЗСУ, эвакуацию, границу — не как политику, а как контекст быта. Дядя на СВО, учёба на украинском под угрозой отчисления, мечта сбежать в Испанию или Швейцарию.</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-emoji">💸</div>
+        <div class="topic-name">Деньги, парень и «кто платит»</div>
+        <div class="topic-desc">«Деньги» в топ-58 слов. Возводит в принцип: если мужчина любит — платит. 50/50 — признак низкого тестостерона. Дискутирует об этом регулярно и со вкусом.</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-emoji">🎮</div>
+        <div class="topic-name">Игры и кино</div>
+        <div class="topic-desc">Valorant (100+ часов), Resident Evil (любит Леона Кеннеди), "No I'm Not a Human" (параша, спиратила), "Донни Дарко", "Скинс", "Тёмное зеркало". Медиапотребление широкое и без снобизма.</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-emoji">🧠</div>
+        <div class="topic-name">Самоанализ и самопрезентация</div>
+        <div class="topic-desc">«Я получаю удовольствие от споров», «не выполнила норму загадочности», «у меня характер дебильный как у бати» — Поля рефлексирует и сообщает результаты в чат без просьбы.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ЛЕКСИКОН -->
+<section>
+  <div class="wrap">
+    <span class="section-tag">⬡ Лексикон</span>
+    <h2>Слова-маркеры</h2>
+    <p>Фирменные слова, которые делают голос Поли моментально узнаваемым — без лишних объяснений.</p>
+    <div class="chips" style="margin-bottom: 24px;">
+      <span class="chip star">⭐️</span>
+      <span class="chip star">🌟</span>
+      <span class="chip star">💀</span>
+      <span class="chip star">🥺</span>
+      <span class="chip">типо</span>
+      <span class="chip">тупо</span>
+      <span class="chip">буквально</span>
+      <span class="chip">ору</span>
+      <span class="chip">пох / похуй</span>
+      <span class="chip">щас</span>
+      <span class="chip">прям</span>
+      <span class="chip">чисто</span>
+      <span class="chip">рили</span>
+      <span class="chip">нрав</span>
+      <span class="chip">баксич</span>
+      <span class="chip">покрышка</span>
+      <span class="chip">мари</span>
+      <span class="chip">бля / блять</span>
+      <span class="chip">пиздец</span>
+      <span class="chip">схахаха / ахахха</span>
+      <span class="chip">наоборот</span>
+      <span class="chip">хотя</span>
+      <span class="chip">шах и мат аутисты</span>
+      <span class="chip">бисмиллях кудасай</span>
+      <span class="chip">мояшина</span>
+      <span class="chip">топ</span>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Связка «типо»</div>
+        <p>73 употребления — рекорд чата. Работает как универсальный коннектор: «типо он не бедный», «типо мне важнее», «типо доярка». Заменяет «то есть», «например» и «как бы».</p>
+      </div>
+      <div class="card">
+        <div class="card-title">«Буквально»</div>
+        <p>34 раза — усилитель без усиления. Часто идёт в паре с «тупо»: «тупо буквально», «буквально тупо». Придаёт интонацию оскорблённой очевидности.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">«Пох / похуй»</div>
+        <p>79 случаев суммарно. Декларация безразличия, за которой стоит максимальная вовлечённость. Когда Поля пишет «пох» — жди следующего сообщения через 30 секунд.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Смеховая шкала</div>
+        <p>«Ору» → «схахаха» → «аехааха» → «АЗЕЗЕХКХА». Чем абсурднее — тем длиннее аббревиатура. Стандартный «лол» не употребляет принципиально.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- СТИЛЬ ОБЩЕНИЯ -->
+<section>
+  <div class="wrap">
+    <span class="section-tag">⬡ Стиль</span>
+    <h2>Как она общается</h2>
+    <div class="style-cols">
+      <div>
+        <div class="style-row">
+          <div class="style-icon">⚡</div>
+          <div class="style-desc"><strong>Короткие удары.</strong> 26 символов в среднем. Реплики летят очередями — 5–10 сообщений подряд, каждое на одну мысль. Пишет как думает, без черновиков.</div>
+        </div>
+        <div class="style-row">
+          <div class="style-icon">🎯</div>
+          <div class="style-desc"><strong>Атакует первой.</strong> Не ждёт, пока обидят. Видит потенциальный повод — заходит. Особенно к Мари и Баксичу. «Фу, опять говном завоняло в чате. А это же Мари».</div>
+        </div>
+        <div class="style-row">
+          <div class="style-icon">🧊</div>
+          <div class="style-desc"><strong>Уходит красиво.</strong> «Мне пох», «с падалью не общ», «сьеби отсюда» — финальная реплика всегда за ней, даже если дискуссия ещё жива.</div>
+        </div>
+        <div class="style-row">
+          <div class="style-icon">🔗</div>
+          <div class="style-desc"><strong>Медиа как аргумент.</strong> TikTok-ссылки — это не контент ради контента, это «смотри, я права». Кидает видео в разгаре спора как подтверждение.</div>
+        </div>
+      </div>
+      <div>
+        <div class="style-row">
+          <div class="style-icon">🌡️</div>
+          <div class="style-desc"><strong>Два регистра.</strong> В спорах — жёсткая, без фильтров. С Ромой или подругами — «он лучший», «🥺», «капец няш». Переключение мгновенное.</div>
+        </div>
+        <div class="style-row">
+          <div class="style-icon">📐</div>
+          <div class="style-desc"><strong>Любит утверждения-теоремы.</strong> «Женщина ценнее в мире», «если любит — платит», «красивые ебанутые нравятся всем» — высказывает как аксиомы, доказательств не требует.</div>
+        </div>
+        <div class="style-row">
+          <div class="style-icon">😏</div>
+          <div class="style-desc"><strong>Самоирония в дозах.</strong> «Не выполнила норму загадочности», «Фродо Беггинс это я», «ебать я бимбо» — умеет смеяться над собой, но только сама.</div>
+        </div>
+        <div class="style-row">
+          <div class="style-icon">🎙️</div>
+          <div class="style-desc"><strong>Рассказчик.</strong> Длинные сообщения — это истории: про дядю в Британии, личинки в кофейном автомате, немца из КС, физрука с советом. Голос живой, детали конкретные.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ЦИТАТЫ -->
+<section>
+  <div class="wrap">
+    <span class="section-tag">⬡ Цитаты</span>
+    <h2>Verbatim</h2>
+    <div class="quotes-stack">
+      <div class="quote-item">
+        <div class="quote-text">Полька это бомжиха возле метро а я Полина</div>
+        <div class="quote-meta">25 октября 2025</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">Я сегодня слишком много болтала и не выполнила свою норму загадочности</div>
+        <div class="quote-meta">14 ноября 2025</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">Ору я блять 4 года в отношениях понимаю возможности</div>
+        <div class="quote-meta">13 октября 2025</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">Я получаю удовольствие от споров</div>
+        <div class="quote-meta">14 октября 2025</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">Меня любят ценят закрывают все потреб везде платят приглашают в разные места делают поступки так ещё и красивый высокий мальчик</div>
+        <div class="quote-meta">27 мая 2026</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">Рома лучший. Шах и мат аутисты</div>
+        <div class="quote-meta">18 октября 2025</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">Я чурка но идентифицирую себя как скинхед, уважайте мой выбор ❤️</div>
+        <div class="quote-meta">26 октября 2025</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">Парень всё равно лучше всех я его не предам никогда он для меня всё сделает и очень красивый</div>
+        <div class="quote-meta">26 мая 2026</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">Как ты написал стружилка для члена. Выродилось.</div>
+        <div class="quote-meta">26 октября 2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- АКТИВНОСТЬ -->
+<section>
+  <div class="wrap">
+    <span class="section-tag">⬡ Активность</span>
+    <h2>Когда она здесь</h2>
+
+    <div class="stat-tiles">
+      <div class="tile">
+        <div class="tile-val">6 000</div>
+        <div class="tile-label">сообщений сохранено</div>
+      </div>
+      <div class="tile">
+        <div class="tile-val">7 383</div>
+        <div class="tile-label">всего просмотрено</div>
+      </div>
+      <div class="tile">
+        <div class="tile-val">2 439</div>
+        <div class="tile-label">ответов (реплаев)</div>
+      </div>
+      <div class="tile">
+        <div class="tile-val">26,3</div>
+        <div class="tile-label">симв. в среднем</div>
+      </div>
+      <div class="tile">
+        <div class="tile-val">вт</div>
+        <div class="tile-label">самый активный день</div>
+      </div>
+      <div class="tile">
+        <div class="tile-val">21:00</div>
+        <div class="tile-label">пиковый час (752 msg)</div>
+      </div>
+    </div>
+
+    <div class="hour-chart">
+      <div class="chart-title">Сообщения по часам суток (0–23)</div>
+      <div class="bars">
+        <!-- Normalize to max=752 -->
+        <!-- data: 102,235,173,52,44,39,56,58,45,165,313,291,160,172,242,283,374,219,443,573,544,752,398,267 -->
+        <div class="bar-wrap"><div class="bar low"    style="height:calc(102/752*100%)"></div><div class="bar-label">0</div></div>
+        <div class="bar-wrap"><div class="bar med"    style="height:calc(235/752*100%)"></div><div class="bar-label">1</div></div>
+        <div class="bar-wrap"><div class="bar med"    style="height:calc(173/752*100%)"></div><div class="bar-label">2</div></div>
+        <div class="bar-wrap"><div class="bar low"    style="height:calc(52/752*100%)"></div><div class="bar-label">3</div></div>
+        <div class="bar-wrap"><div class="bar low"    style="height:calc(44/752*100%)"></div><div class="bar-label">4</div></div>
+        <div class="bar-wrap"><div class="bar low"    style="height:calc(39/752*100%)"></div><div class="bar-label">5</div></div>
+        <div class="bar-wrap"><div class="bar low"    style="height:calc(56/752*100%)"></div><div class="bar-label">6</div></div>
+        <div class="bar-wrap"><div class="bar low"    style="height:calc(58/752*100%)"></div><div class="bar-label">7</div></div>
+        <div class="bar-wrap"><div class="bar low"    style="height:calc(45/752*100%)"></div><div class="bar-label">8</div></div>
+        <div class="bar-wrap"><div class="bar med"    style="height:calc(165/752*100%)"></div><div class="bar-label">9</div></div>
+        <div class="bar-wrap"><div class="bar high"   style="height:calc(313/752*100%)"></div><div class="bar-label">10</div></div>
+        <div class="bar-wrap"><div class="bar high"   style="height:calc(291/752*100%)"></div><div class="bar-label">11</div></div>
+        <div class="bar-wrap"><div class="bar med"    style="height:calc(160/752*100%)"></div><div class="bar-label">12</div></div>
+        <div class="bar-wrap"><div class="bar med"    style="height:calc(172/752*100%)"></div><div class="bar-label">13</div></div>
+        <div class="bar-wrap"><div class="bar med"    style="height:calc(242/752*100%)"></div><div class="bar-label">14</div></div>
+        <div class="bar-wrap"><div class="bar high"   style="height:calc(283/752*100%)"></div><div class="bar-label">15</div></div>
+        <div class="bar-wrap"><div class="bar high"   style="height:calc(374/752*100%)"></div><div class="bar-label">16</div></div>
+        <div class="bar-wrap"><div class="bar med"    style="height:calc(219/752*100%)"></div><div class="bar-label">17</div></div>
+        <div class="bar-wrap"><div class="bar high"   style="height:calc(443/752*100%)"></div><div class="bar-label">18</div></div>
+        <div class="bar-wrap"><div class="bar high"   style="height:calc(573/752*100%)"></div><div class="bar-label">19</div></div>
+        <div class="bar-wrap"><div class="bar high"   style="height:calc(544/752*100%)"></div><div class="bar-label">20</div></div>
+        <div class="bar-wrap"><div class="bar peak"   style="height:100%"></div><div class="bar-label">21</div></div>
+        <div class="bar-wrap"><div class="bar high"   style="height:calc(398/752*100%)"></div><div class="bar-label">22</div></div>
+        <div class="bar-wrap"><div class="bar med"    style="height:calc(267/752*100%)"></div><div class="bar-label">23</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">По дням недели</div>
+      <div class="weekday-bars">
+        <!-- Mon:957, Tue:1171, Wed:742, Thu:930, Fri:728, Sat:772, Sun:700 max=1171 -->
+        <div class="wd-wrap"><div class="wd-bar"     style="height:calc(957/1171*100%)"></div><div class="wd-label">Пн</div></div>
+        <div class="wd-wrap"><div class="wd-bar top" style="height:100%"></div><div class="wd-label">Вт</div></div>
+        <div class="wd-wrap"><div class="wd-bar"     style="height:calc(742/1171*100%)"></div><div class="wd-label">Ср</div></div>
+        <div class="wd-wrap"><div class="wd-bar"     style="height:calc(930/1171*100%)"></div><div class="wd-label">Чт</div></div>
+        <div class="wd-wrap"><div class="wd-bar"     style="height:calc(728/1171*100%)"></div><div class="wd-label">Пт</div></div>
+        <div class="wd-wrap"><div class="wd-bar"     style="height:calc(772/1171*100%)"></div><div class="wd-label">Сб</div></div>
+        <div class="wd-wrap"><div class="wd-bar"     style="height:calc(700/1171*100%)"></div><div class="wd-label">Вс</div></div>
+      </div>
+      <p style="margin-top:12px; font-size:13px;">Пик — вторник. Выходные неожиданно тихие: видимо, оффлайн-жизнь тоже существует.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ВЕРДИКТ -->
+<div class="verdict">
+  <div class="wrap">
+    <div class="verdict-star">⭐️</div>
+    <h2 class="verdict-text">Маленький снаряд в 26 символов, который всегда летит куда надо</h2>
+    <p class="verdict-sub">Поля не разговаривает с чатом — она его населяет. Четыре года отношений, война за окном, университет в фоне. Всё это — антураж. Главное действие — здесь, ночью, в 21:00, когда очередной Мари наконец уйдёт.</p>
+    <div style="margin-top: 36px; color: var(--muted); font-size: 13px;">
+      6 000 сообщений · oct 2025 – may 2026 · чат «лохи и нищеброды»
+    </div>
+  </div>
+</div>
+
+<footer>
+  Составлено автоматически на основе публичных сообщений в Telegram. Только факты из первоисточника.
+</footer>
+
+</body>
+</html>
